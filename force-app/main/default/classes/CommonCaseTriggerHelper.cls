@@ -1,11 +1,13 @@
 public with sharing class CommonCaseTriggerHelper {    
     public static void calculateNextActionDate(List<Case> newValues, Map<Id,Case> oldValues){
         
-        Integer businessDays;
+        Decimal businessHours;
         String businessHoursId;
         Datetime startDate = Datetime.now();
 
-        List<Ticket_Status_Setting__mdt> settings = [SELECT Id, DeveloperName,  RecordTypeId__c, No_of_days_in_Pending__c, No_of_days_in_resolved__c, Business_Hours_Id__c FROM Ticket_Status_Setting__mdt];
+        List<Ticket_Status_Setting__mdt> settings = [SELECT Id, DeveloperName, RecordTypeId__c, Business_Hours_Id__c,
+                                                    Number_of_hours_to_resolve__c, Number_of_hours_in_pending__c, 
+                                                    Number_of_hours_in_resolved__c FROM Ticket_Status_Setting__mdt];
         Map<String, Ticket_Status_Setting__mdt> settingsMap = new Map<String, Ticket_Status_Setting__mdt>();
 
         for(Ticket_Status_Setting__mdt setting: settings){
@@ -18,18 +20,18 @@ public with sharing class CommonCaseTriggerHelper {
                 businessHoursId = settingsMap.get(eachCase.RecordTypeId).Business_Hours_Id__c;         
 
                 if(eachCase.Status == 'Pending' && oldValues.get(eachCase.Id).Status != 'Pending'){
-                    businessDays = settingsMap.get(eachCase.RecordTypeId).No_of_days_in_Pending__c.intValue();
+                    businessHours = settingsMap.get(eachCase.RecordTypeId).Number_of_hours_in_pending__c;
                     eachCase.Next_Action__c = 'Send Pending Chaser';
-                    eachCase.Next_Action_DateTime__c = calculateNextActionDateHelper(businessHoursId, startDate, businessDays);
+                    eachCase.Next_Action_DateTime__c = calculateNextActionDateHelper(businessHoursId, startDate, businessHours);
                 }
                 else if(eachCase.Next_Action__c == 'Status To Resolved' && oldValues.get(eachCase.Id).Next_Action__c != 'Status To Resolved' && eachCase.Status == 'Pending'){
-                    businessDays = 1;
-                    eachCase.Next_Action_DateTime__c = calculateNextActionDateHelper(businessHoursId, startDate, businessDays);
+                    businessHours = settingsMap.get(eachCase.RecordTypeId).Number_of_hours_to_resolve__c;
+                    eachCase.Next_Action_DateTime__c = calculateNextActionDateHelper(businessHoursId, startDate, businessHours);
                 } 
                 else if(eachCase.Status == 'Resolved' && oldValues.get(eachCase.Id).Status != 'Resolved'){
-                    businessDays = settingsMap.get(eachCase.RecordTypeId).No_of_days_in_resolved__c.intValue();
+                    businessHours = settingsMap.get(eachCase.RecordTypeId).Number_of_hours_in_resolved__c;
                     eachCase.Next_Action__c = 'Status To Closed';
-                    eachCase.Next_Action_DateTime__c = calculateNextActionDateHelper(businessHoursId, startDate, businessDays);
+                    eachCase.Next_Action_DateTime__c = calculateNextActionDateHelper(businessHoursId, startDate, businessHours);
                 }
             }
         }
@@ -119,8 +121,8 @@ public with sharing class CommonCaseTriggerHelper {
     }
     
     //Helper method to calculate next action date
-    private static Datetime calculateNextActionDateHelper(String id, Datetime start, Integer days){
-        Long millis = days*24*60*60*1000L;
+    private static Datetime calculateNextActionDateHelper(String id, Datetime start, Decimal hours){
+        Long millis = (Long)(hours * 60 * 60 * 1000);
         Datetime nextReminderDate = BusinessHours.add(Id, start, millis);
         return nextReminderDate;
     }
