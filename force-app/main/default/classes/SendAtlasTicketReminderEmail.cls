@@ -123,8 +123,9 @@ public class SendAtlasTicketReminderEmail implements Database.Batchable<Sobject>
                     emailList.add(message);
                 }
                 
-                eachCase.EF_BPO_Reminder_Number__c = eachCase.EF_BPO_Reminder_Number__c < 3 ? eachCase.EF_BPO_Reminder_Number__c + 1 : Null;
-                eachCase.EF_BPO_Reminder_Date__c = eachCase.EF_BPO_Reminder_Number__c <= 3 ? Datetime.now() + 7 : Null;
+                //Update case reminder number and reminder date
+                eachCase.EF_BPO_Reminder_Number__c = Null;
+                eachCase.EF_BPO_Reminder_Date__c = Null;
             
                 casesToUpdate.add(eachCase);
             }

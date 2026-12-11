@@ -98,7 +98,7 @@ public class SendAtlasTicketReminderEmailTest {
 
         //Assertion to check reminder date and reminder number are update on case
         Case updatedCase = [SELECT Id, EF_BPO_Reminder_Date__c, EF_BPO_Reminder_Number__c FROM Case Where Id =: insertedCaseId];
-        system.assertEquals(2, updatedCase.EF_BPO_Reminder_Number__c, 'Reminder number should be incremeneted to 2');
-        system.assertEquals(Datetime.now().date() + 7, updatedCase.EF_BPO_Reminder_Date__c.date(), 'Reminder date should be updated to today + 7 days');
+        system.assertEquals(Null, updatedCase.EF_BPO_Reminder_Number__c, 'Reminder number should be Null');
+        system.assertEquals(Null, updatedCase.EF_BPO_Reminder_Date__c, 'Reminder date should be Null');
     }
 }
