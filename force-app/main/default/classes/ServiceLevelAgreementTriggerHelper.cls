@@ -5,7 +5,7 @@ public class ServiceLevelAgreementTriggerHelper {
     
     public static void timeSpent(List<Service_Level_Agreement__c> slaList){
         // Fetch Business Hours ID once and reuse
-        Id businessHoursId = [SELECT Id FROM BusinessHours WHERE Name = 'New Business Hours' LIMIT 1].Id;
+        Id businessHoursId = [SELECT Id FROM BusinessHours WHERE Name = 'AMS Business Hours' LIMIT 1].Id;
         for (Service_Level_Agreement__c sla : slaList) {
             if(sla.Start_Time__c == null){
                 continue;
